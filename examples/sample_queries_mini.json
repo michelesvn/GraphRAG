@@ -1,0 +1,27 @@
+[
+  {
+    "id": 2,
+    "query": "Is the coffee machine on?",
+    "output": "The coffee machine is currently off."
+  },
+  {
+    "id": 15,
+    "query": "What's the temperature setting on both air conditioners?",
+    "output": "Air conditioner 1 is set to 20°C, Air conditioner 2 is set to 16°C."
+  },
+  {
+    "id": 26,
+    "query": "Where are the temperature sensors located?",
+    "output": "Temperature sensors are located in the kitchen."
+  },
+  {
+    "id": 36,
+    "query": "List all togglable devices in the kitchen.",
+    "output": "Togglable devices in the kitchen include Ceiling light 3, Coffee machine 1, and Oven 1."
+  },
+  {
+    "id": 42,
+    "query": "List all rooms with active occupancy sensors.",
+    "output": "Rooms with active occupancy sensors are the bedroom and study."
+  }
+]
