@@ -1,174 +1,400 @@
 # GraphRAG
 
-A graph-based question-answering system that combines semantic retrieval, controlled graph expansion and LLM-generated Cypher queries to explore Neo4j knowledge graphs in natural language.
+Python-based question-answering system for knowledge graphs, combining semantic retrieval, graph expansion and LLM-powered Cypher query generation.
 
-The system works with an existing graph rather than constructing one from documents. It uses a sentence embedding model for retrieval and a local large language model for query and answer generation.
+## Overview
+
+GraphRAG is designed to enable natural language interaction with knowledge graphs stored in Neo4j.
+
+The system combines semantic information retrieval, graph exploration and Large Language Models (LLMs) to identify relevant graph entities, generate executable Cypher queries and produce natural language answers based on the retrieved information.
+
+The project explores how the integration of semantic and structural graph information can support the translation of natural language questions into structured database queries.
+
+## Key Features
+
+- Natural language querying of Neo4j knowledge graphs.
+- LLM-powered question reformulation.
+- Semantic node retrieval using sentence embeddings and cosine similarity.
+- Whole-question and word-level semantic matching.
+- Controlled graph expansion based on relationships and node degree.
+- Dynamic graph schema enrichment.
+- Few-shot prompting for Cypher query generation.
+- Query execution and heuristic fallback mechanisms.
+- Natural language answer generation based on retrieved graph data.
+- Local LLM integration through Ollama.
+- Interactive querying and batch evaluation.
+- Configurable retrieval parameters and language models.
 
 ## Architecture
 
-1. **Graph extraction.** Retrieve node labels, properties, relationships and node degrees from Neo4j.
-2. **Question rewriting.** Reformulate the question as an explicit retrieval goal using the LLM.
-3. **Semantic retrieval.** Represent nodes as text, compute sentence embeddings and identify relevant nodes using cosine similarity on the original question and its individual words.
-4. **Controlled expansion.** Explore nearby nodes through graph relationships, filtering neighbors using a node-degree heuristic.
-5. **Schema enrichment.** Combine graph structure, property names and relevant node examples into a contextual schema.
-6. **Cypher generation.** Use a local LLM with few-shot prompts to translate the question into a Cypher query.
-7. **Query execution.** Execute read queries in Neo4j, applying fallback transformations when the generated query cannot retrieve useful results.
-8. **Answer generation.** Use the retrieved records to generate a natural language answer grounded in the graph.
+The project is organized into four main components:
+
+### Graph Management
+
+The graph management component handles the connection to Neo4j, extraction of graph entities and relationships, schema analysis and exploration of neighboring nodes.
+
+### Semantic Retrieval
+
+The retrieval component represents graph nodes through textual descriptions and sentence embeddings. Relevant nodes are identified through semantic similarity with the original question and its individual words, and subsequently expanded using graph relationships.
+
+### Query Generation and Execution
+
+The query generation component combines the reformulated question with an enriched graph schema to generate Cypher queries using a local Large Language Model.
+
+Heuristic fallback mechanisms are included to handle selected cases of unsuccessful query execution or empty results.
+
+### Answer Generation
+
+The answer generation component processes the information retrieved from Neo4j and uses the language model to formulate a natural language response grounded in the available graph data.
+
+### Processing Workflow
+
+```
+Natural Language Question
+          |
+          v
+Question Reformulation
+          |
+          v
+Semantic Node Retrieval
+          |
+          v
+Controlled Graph Expansion
+          |
+          v
+Graph Schema Enrichment
+          |
+          v
+LLM-powered Cypher Generation
+          |
+          v
+Query Execution and Fallback
+          |
+          v
+Natural Language Answer
+```
+
+## Retrieval and Query Generation
+
+The retrieval pipeline combines several techniques to provide relevant contextual information to the language model.
+
+| Technique | Purpose |
+|---|---|
+| Question Reformulation | Convert natural language questions into explicit information retrieval goals |
+| Sentence Embeddings | Represent graph entities and questions in a semantic vector space |
+| Cosine Similarity | Identify semantically relevant graph nodes |
+| Whole-Question and Word-Level Matching | Retrieve entities based on both overall question meaning and individual words |
+| Graph Expansion | Retrieve additional contextual information through graph relationships |
+| Node Degree Analysis | Guide the expansion of relevant graph neighborhoods |
+| Schema Enrichment | Provide structural information and relevant entity examples |
+| Few-Shot Prompting | Guide natural language to Cypher translation |
+| Query Fallback | Attempt alternative query formulations when necessary |
+
+Two retrieval configurations, `standard` and `broad`, are available to explore different retrieval parameters.
+
+## Example Knowledge Graphs
+
+The project includes two synthetic knowledge graphs for experimentation.
+
+| Dataset | Description |
+|---|---|
+| Smart Home | Rooms, devices, sensors, device classifications and state information |
+| Person-Company-Project | People, companies, projects and their relationships |
+
+Both datasets contain fictional information and can be loaded into a local Neo4j database using the provided Cypher scripts.
+
+The smart home knowledge graph is used as the reference dataset for the evaluation framework.
+
+## Evaluation
+
+The project includes an experimental evaluation framework based on 66 natural language questions and corresponding reference answers associated with the smart home knowledge graph.
+
+Three evaluation datasets are provided:
+
+| Dataset | Questions |
+|---|---:|
+| sample_queries_micro.json | 1 |
+| sample_queries_mini.json | 5 |
+| sample_queries.json | 66 |
+
+The evaluation framework allows users to:
+
+- Execute predefined question datasets.
+- Compare generated answers with reference answers.
+- Inspect generated Cypher queries and retrieved records.
+- Analyze execution errors and fallback mechanisms.
+- Compare different retrieval configurations.
+- Export evaluation results in JSON format.
+
+Answer quality is evaluated through manual comparison rather than an automatically calculated accuracy score. Some reference answers require interpretation according to the information available in the graph.
 
 ## Technologies
 
-- Python
-- Neo4j and Cypher
-- Ollama (Qwen3 4B by default)
-- Sentence Transformers (all-MiniLM-L6-v2 by default)
-- NumPy and scikit-learn
+| Technology | Purpose |
+|---|---|
+| Python | Application development and workflow orchestration |
+| Neo4j | Knowledge graph storage and management |
+| Cypher | Graph database querying |
+| Ollama | Local language model integration |
+| Qwen3 | Default language model for query and answer generation |
+| Sentence Transformers | Semantic text embeddings |
+| all-MiniLM-L6-v2 | Default sentence embedding model |
+| NumPy | Numerical operations and similarity computation |
+| scikit-learn | Embedding normalization |
+| python-dotenv | Environment variable management |
 
-## Getting started
+## Project Structure
+
+```
+GraphRAG/
+├── examples/
+│   ├── person_company_project.cypher
+│   ├── smart_home.cypher
+│   ├── sample_queries.json
+│   ├── sample_queries_micro.json
+│   └── sample_queries_mini.json
+├── graphrag/
+│   ├── __init__.py
+│   ├── cli.py
+│   ├── config.py
+│   ├── graph.py
+│   ├── neo4j_client.py
+│   ├── ollama_client.py
+│   ├── pipeline.py
+│   ├── prompts.py
+│   ├── query_generation.py
+│   └── retrieval.py
+├── tests/
+│   ├── test_cli.py
+│   ├── test_clients.py
+│   ├── test_dataset.py
+│   ├── test_graph.py
+│   ├── test_pipeline.py
+│   ├── test_query_generation.py
+│   ├── test_retrieval.py
+│   └── test_workflow.py
+├── .env.example
+├── .gitignore
+├── AUTHORS.md
+├── LICENSE
+├── README.md
+├── evaluate.py
+├── main.py
+└── requirements.txt
+```
+
+The `graphrag` directory contains the main application components, while the `examples` and `tests` directories provide demonstration datasets and automated unit tests.
+
+## Installation
 
 ### Prerequisites
 
-- Python 3.11 or 3.12 recommended.
-- A running local Neo4j 5 instance with an empty disposable database.
-- Neo4j Cypher Shell, or access to Neo4j Browser, to load the example graph.
-- Ollama installed locally.
-- Internet access for the initial dependency and model downloads, and sufficient memory and disk space to run the selected models.
+- Python 3.11 or 3.12 recommended
+- Git
+- Neo4j 5
+- Neo4j Browser or Cypher Shell
+- Ollama
+- Sufficient memory and disk space to run the selected models
+- Internet access for initial dependency and model downloads
 
-Open a terminal in the project directory (the directory containing `main.py` and `requirements.txt`). Create a virtual environment and install the Python dependencies:
+### Clone the Repository
 
 ```bash
-python3 -m venv .venv
+git clone https://github.com/michelesvn/GraphRAG.git
+cd GraphRAG
+```
+
+### Create a Virtual Environment
+
+```bash
+python -m venv .venv
+```
+
+Activate the virtual environment on macOS or Linux:
+
+```bash
 source .venv/bin/activate
+```
+
+On Windows PowerShell:
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+### Install Dependencies
+
+```bash
 pip install -r requirements.txt
 ```
 
-On Windows PowerShell, use `py -3.12 -m venv .venv` (or select Python 3.11 instead), then activate the environment using `.\.venv\Scripts\Activate.ps1` and run the same installation command.
+### Configure the Environment
 
-Copy the example configuration:
+Create a local `.env` file using the provided configuration template.
+
+On macOS or Linux:
 
 ```bash
 cp .env.example .env
 ```
 
-Set `NEO4J_PASSWORD` in your local `.env` file to match the password configured on your Neo4j instance. The example configuration uses the default local database and a local Ollama server. Adjust these connection settings if needed, but use only disposable or non-sensitive data. Never commit `.env`.
+On Windows PowerShell:
 
-Start the Ollama service if it is not already running (use the Ollama desktop application or run `ollama serve` in a separate terminal), then download the default model:
+```powershell
+Copy-Item .env.example .env
+```
+
+Configure the environment variables according to your local setup:
+
+```env
+NEO4J_URI=bolt://localhost:7687
+NEO4J_USER=neo4j
+NEO4J_PASSWORD=your_neo4j_password
+NEO4J_DATABASE=neo4j
+NEO4J_TIMEOUT=30
+NEO4J_MAX_RECORDS=1000
+
+OLLAMA_HOST=http://localhost:11434
+OLLAMA_MODEL=qwen3:4b
+OLLAMA_TIMEOUT=300
+
+EMBEDDING_MODEL=sentence-transformers/all-MiniLM-L6-v2
+```
+
+Additional retrieval parameters can be adjusted in `graphrag/config.py`.
+
+Never commit passwords or other sensitive credentials to the repository.
+
+### Configure Ollama
+
+Start the local Ollama service and download the default language model:
 
 ```bash
 ollama pull qwen3:4b
 ```
 
-The embedding model downloads automatically on first use if it is not already cached.
+The sentence embedding model is downloaded automatically on first execution if it is not already available locally.
 
-### Load the demonstration graph
+### Load the Example Knowledge Graph
 
-The primary example represents a fictional smart home with rooms, devices, sensors, class hierarchies and state information.
+Start Neo4j and prepare an empty demonstration database.
 
-Load `examples/smart_home.cypher` into an empty demonstration database using Neo4j's Cypher Shell:
+Load the smart home knowledge graph using Cypher Shell:
 
 ```bash
 cypher-shell -a bolt://localhost:7687 -u neo4j -d neo4j -f examples/smart_home.cypher
 ```
 
-Use the local password when prompted and adjust the URI, username and database if your configuration differs. Alternatively, execute the two semicolon-delimited statements separately in Neo4j Browser.
+Alternatively, execute the two statements contained in `examples/smart_home.cypher` separately through Neo4j Browser.
 
-The second dataset, `examples/person_company_project.cypher`, contains fictional people, companies and projects. It can be used to explore a different graph structure. Load it into a separate empty demo database and change the connection configuration accordingly. The supplied evaluation questions are specific to the smart-home dataset.
+The second demonstration graph can be loaded into a separate empty database for additional experimentation.
 
-### Ask questions
+## Usage
 
-Start the interactive command-line interface:
+Run the following commands from the project root directory after installing the dependencies and completing the configuration.
+
+### Interactive Querying
 
 ```bash
 python main.py
 ```
 
-Alternatively, run a single question:
+The interactive workflow allows users to submit natural language questions about the selected knowledge graph.
 
-```bash
-python main.py --question "Which rooms contain dimmable lights?"
-```
+Example questions include:
 
-The interface reports when fallback transformations were applied. Use `--verbose` to inspect the rewritten goal, generated Cypher, fallback stage and retrieved records. Enter `/quit` to exit interactive mode. The original retrieval examples and prompts were written in English. Restart the interface if the database changes, since the graph snapshot and embeddings are prepared at initialization.
-
-Other example questions:
-
+- Which rooms contain dimmable lights?
 - What's the current temperature in the kitchen?
 - Which devices are currently on in the house?
 - Which rooms contain occupancy sensors?
 - What is the setting of Lamp 2?
 
-### Evaluate the pipeline
+Enter `/quit` to exit the interactive session.
 
-The original evaluation dataset contains 66 natural language questions and corresponding reference answers. Smaller subsets are included for faster experimentation.
+Restart the application if the underlying knowledge graph changes, since graph information and embeddings are prepared during initialization.
 
-Start with the five-question subset:
+### Single Question
+
+```bash
+python main.py --question "Which rooms contain dimmable lights?"
+```
+
+### Batch Evaluation
+
+Run a preliminary evaluation using the five-question subset:
 
 ```bash
 python evaluate.py --dataset examples/sample_queries_mini.json
 ```
 
-For the full set:
+Execute the complete evaluation dataset:
 
 ```bash
 python evaluate.py --dataset examples/sample_queries.json
 ```
 
-To save detailed results for comparison:
+### Retrieval Configuration
+
+Run the application using the broader retrieval configuration:
+
+```bash
+python main.py --retrieval-profile broad
+```
+
+Both interactive querying and batch evaluation support the `--retrieval-profile` option.
+
+Use the `--verbose` option to inspect generated Cypher queries, retrieved records and fallback information.
+
+### Output
+
+The system produces natural language answers based on information retrieved from the knowledge graph.
+
+Evaluation results can also be exported in JSON format:
 
 ```bash
 python evaluate.py --dataset examples/sample_queries.json --output results/evaluation.json
 ```
 
-The single-question subset is in `examples/sample_queries_micro.json`. Both interactive and evaluation commands also support `--retrieval-profile standard` (default) or `--retrieval-profile broad` to compare the original retrieval parameter configurations.
+The exported results include generated and reference answers, retrieved graph data, Cypher queries, execution errors and evaluation timing.
 
-The reference questions and answer strings are preserved from the original experiment for comparison. The prompts and implementation have been refined, so historical performance measurements should not be treated as results of this version. The evaluator reports generated and reference answers; it does not calculate an automatic accuracy score. Some historical reference answers assume information not directly represented by the demonstration schema. For example, question 52 asks about device malfunctions, but the graph has no malfunction/error property; question 21 describes sensor status alongside device power states, although the sensors do not have a power-state property. Treat these cases as requiring manual interpretation rather than conclusive predictions about the graph. A missing property or record does not establish that the corresponding fact is false.
+Evaluation exports containing private or sensitive graph data should not be published.
 
-The JSON export can include generated queries and retrieved graph data. Keep exports from non-demonstration graphs private, and do not commit them to the repository. The suggested `results/` directory is ignored by Git.
+### Testing
 
-## Project structure
-
-- `graphrag/`: retrieval, graph access, prompt templates, query generation and shared pipeline.
-- `main.py`: interactive and single-question interface.
-- `evaluate.py`: batch evaluation and optional JSON export.
-- `examples/`: graph seed scripts and question datasets.
-- `tests/`: offline unit tests.
-
-## Configuration
-
-| Environment variable | Purpose | Example value |
-| --- | --- | --- |
-| `NEO4J_URI` | Bolt connection URI | `bolt://localhost:7687` |
-| `NEO4J_USER` | Database user | `neo4j` |
-| `NEO4J_PASSWORD` | Local database password | Required |
-| `NEO4J_DATABASE` | Database name | `neo4j` |
-| `NEO4J_TIMEOUT` | Read transaction timeout (seconds) | `30` |
-| `NEO4J_MAX_RECORDS` | Maximum records per generated query | `1000` |
-| `OLLAMA_HOST` | Ollama server URL | `http://localhost:11434` |
-| `OLLAMA_MODEL` | Language model | `qwen3:4b` |
-| `OLLAMA_TIMEOUT` | Language-model request timeout (seconds) | `300` |
-| `EMBEDDING_MODEL` | Sentence embedding model | `sentence-transformers/all-MiniLM-L6-v2` |
-
-## Tests
-
-Run the offline unit tests from the project directory:
+Run the offline unit tests:
 
 ```bash
 python -m unittest discover -s tests -v
 ```
 
-The unit tests use controlled inputs and test doubles. Full integration with Neo4j, Ollama and downloaded model weights requires a separate local run.
+Full integration testing requires a running Neo4j instance, Ollama and the configured models.
 
 ## Limitations
 
-This is an experimental implementation intended for small knowledge graphs. Embeddings are computed in memory, and graph expansion uses a degree-based heuristic. Neo4j's schema visualization reflects database metadata; the resulting view can include theoretical label-to-label relationships that are not present in the actual graph.
+The project is an experimental implementation designed primarily for small knowledge graphs.
 
-The generated query may be incorrect or incomplete. Fallback transformations are conservative, heuristic repairs, not a general Cypher parser, and may skip complex or multiline clauses they cannot safely handle. Some transformations can also reduce precision by broadening the result set. Review any fallback and the returned graph data when accuracy matters.
+Semantic retrieval is performed in memory, while graph expansion and query fallback rely on heuristic techniques. The accuracy of generated queries and answers may vary depending on graph complexity, retrieval settings and language model capabilities.
 
-The configurable generated-query record limit bounds the number of records retrieved, not the size of their contents or the model's token budget. Large results and enriched schemas can exceed the local model's available context window. For more complex graphs, use appropriately sized context settings in Ollama and keep in mind that larger context windows require more memory.
+Fallback transformations may broaden query results and reduce precision. Large graph schemas and query results may also exceed the language model's available context window.
 
-Use a disposable local database for experimentation. Generated queries are checked to permit a restricted set of read operations, but application-level checks are not a security sandbox; use a read-only database account where available, restrict network exposure, and do not connect the demo to a privileged account on a shared or production database.
+The evaluation dataset preserves the original reference answers for comparison. Historical performance measurements should not be interpreted as verified results of the current implementation.
+
+Use an isolated demonstration database and, where available, a read-only database account. Application-level query restrictions should not be considered a complete security mechanism.
+
+## Academic Context
+
+GraphRAG was developed as part of the Formal Languages and Compilers course in the Master's degree programme in Computer Engineering at Politecnico di Bari.
+
+The project explores the integration of semantic information retrieval, knowledge graphs and Large Language Models for the translation of natural language questions into structured database queries.
+
+It is intended for educational and experimental purposes.
 
 ## Authors
 
 See [AUTHORS.md](AUTHORS.md).
 
-No open-source license is included.
+## License
+
+This project is licensed under the Apache License 2.0.
+
+See the [LICENSE](LICENSE) file for details.
